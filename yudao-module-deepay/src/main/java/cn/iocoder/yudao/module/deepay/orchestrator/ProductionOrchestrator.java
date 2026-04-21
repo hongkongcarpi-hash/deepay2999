@@ -60,6 +60,10 @@ public class ProductionOrchestrator {
 
     private static final Logger log = LoggerFactory.getLogger(ProductionOrchestrator.class);
 
+    // ---- Phase 7 — 工厂大脑：内部设计任务 ----
+    /** 内部选款决策层：趋势过滤 + 设计任务生成（非客户系统） */
+    @Resource private DesignTaskAgent         designTaskAgent;
+
     // ---- Phase 6 — 记忆 + 问答 + 选择 ----
     /** 用户画像加载（对应 spec 的 customerProfileAgent） */
     @Resource private MemoryAgent             customerProfileAgent;
@@ -127,8 +131,13 @@ public class ProductionOrchestrator {
         ctx = trendAgent.run(ctx);
         ctx = syncReferenceImagesToCdn(ctx);
 
-        // ---- 5. StyleEngine 组装 Prompt ----
-        ctx.stylePrompt = styleEngine.buildFullPrompt(ctx);
+        // ---- 4.5. 工厂大脑：生成设计任务（内部选款决策，过滤品类+品牌等级，写 deepay_design_task）----
+        ctx = designTaskAgent.run(ctx);
+
+        // ---- 5. StyleEngine 补充 Prompt（DesignTaskAgent 已设置时跳过）----
+        if (!StringUtils.hasText(ctx.stylePrompt)) {
+            ctx.stylePrompt = styleEngine.buildFullPrompt(ctx);
+        }
 
         // ---- 6~8. 设计 → 评分 → 决策（含重设计门控）----
         ctx = runDesignLoop(ctx);

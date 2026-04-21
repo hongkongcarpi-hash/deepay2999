@@ -142,6 +142,20 @@ public class Context {
     /** TrendSourceAgent 输出：趋势关键词 */
     public java.util.List<String> trendKeywords;
 
+    // ===== Phase 7 工厂大脑（内部设计任务）=====
+    /**
+     * 当次生成的设计任务 ID（deepay_design_task.id）。
+     * DesignTaskAgent 写入后，DesignAgent 完成出图时 Orchestrator 将任务标记为 DONE。
+     */
+    public Long designTaskId;
+
+    // ===== Phase 8 爆款复制引擎 =====
+    /**
+     * HotCloneAgent 为本次爆款生成的变体列表（deepay_variant 记录）。
+     * 调用方可据此展示"基于 XX 爆款衍生的 N 个新款"。
+     */
+    public java.util.List<cn.iocoder.yudao.module.deepay.dal.dataobject.DeepayVariantDO> variants;
+
     // ===== 向后兼容（ChainOrchestrator）=====
     /** @deprecated 使用 keyword */
     @Deprecated public String prompt;
